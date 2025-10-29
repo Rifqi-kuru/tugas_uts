@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Mahasiswa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: Arial, sans-serif;
+        }
+        .form-container {
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .info-container {
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .table-container {
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .btn-custom {
+            background-color: #007bff;
+            color: white;
+        }
+        .btn-custom:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-container">
+                    <h2 class="text-center mb-4">Form Data Mahasiswa</h2>
+                    <form id="studentForm">
+                        <div class="mb-3">
+                            <label for="namaLengkap" class="form-label">Nama Lengkap</label>
+                            <input type="text" class="form-control" id="namaLengkap" name="namaLengkap" required placeholder="Masukkan Nama Lengkap"> 
+                        </div>
+                        <div class="mb-3">
+                            <label for="nim" class="form-label">NIM</label>
+                            <input type="text" class="form-control" id="nim" name="nim" required placeholder="Masukkan Nim">
+                        </div>
+                        <div class="mb-3">
+                            <label for="semester" class="form-label">Semester</label>
+                            <select class="form-select" id="semester" name="semester" required>
+                                <option value="">Pilih Semester</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                                <option value="6">6</option>
+                                <option value="7">7</option>
+                                <option value="8">8</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="programStudi" class="form-label">Program Studi</label>
+                            <select class="form-select" id="programStudi" name="programStudi" required>
+                                <option value="">Pilih Program Studi</option>
+                                <option value="Teknik Informatika">Teknik Informatika</option>
+                                <option value="Sistem Informasi">Sistem Informasi</option>
+                                <option value="Teknik Elektro">Teknik Elektro</option>
+                                <option value="Manajemen">Manajemen</option>
+                                <option value="Akuntansi">Akuntansi</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" required placeholder="Masukkan Alamat Email">
+                        </div>
+                        <button type="submit" class="btn btn-custom w-100">Kirim</button>
+                    </form>
+                </div>
+            </div>
+           
+            <div class="col-md-6">
+                <div class="info-container">
+                    <h4>Informasi Pengiriman</h4>
+                    <div id="infoPengiriman">
+                        <p>Belum ada data yang dikirim.</p>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <h4>Table Mahasiswa</h4>
+                    <table class="table table-striped" id="mahasiswaTable">
+                        <thead>
+                            <tr>
+                                <th>Nama Lengkap</th>
+                                <th>NIM</th>
+                                <th>Semester</th>
+                                <th>Program Studi</th>
+                                <th>Email</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mahasiswaTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let mahasiswaData = [];
+        document.getElementById('studentForm').addEventListener('submit', function(event) {
+            event.preventDefault(); 
+
+            const namaLengkap = document.getElementById('namaLengkap').value.trim();
+            const nim = document.getElementById('nim').value.trim();
+            const semester = document.getElementById('semester').value;
+            const programStudi = document.getElementById('programStudi').value;
+            const email = document.getElementById('email').value.trim();
+
+            if (!namaLengkap || !nim || !semester || !programStudi || !email) {
+                alert('Semua field harus diisi!');
+                return;
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                alert('Email tidak valid!');
+                return;
+            }
+
+            const mahasiswa = { namaLengkap, nim, semester, programStudi, email };
+            mahasiswaData.push(mahasiswa);
+
+            document.getElementById('infoPengiriman').innerHTML = `
+                <p><strong>Nama:</strong> ${namaLengkap}</p>
+                <p><strong>NIM:</strong> ${nim}</p>
+                <p><strong>Semester:</strong> ${semester}</p>
+                <p><strong>Program Studi:</strong> ${programStudi}</p>
+                <p><strong>Email:</strong> ${email}</p>
+            `;
+
+            updateMahasiswaTable();
+
+            this.reset();
+        });
+
+        function updateMahasiswaTable() {
+            const tableBody = document.getElementById('mahasiswaTableBody');
+            tableBody.innerHTML = ''; 
+
+            mahasiswaData.forEach(mahasiswa => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${mahasiswa.namaLengkap}</td>
+                    <td>${mahasiswa.nim}</td>
+                    <td>${mahasiswa.semester}</td>
+                    <td>${mahasiswa.programStudi}</td>
+                    <td>${mahasiswa.email}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+    </script>
+</body>
+</html>
